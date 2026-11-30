@@ -8,20 +8,23 @@ dotenv.config();
 
 const app = express();
 
-// CORS setup (allow only your UI domain)
-const allowedOrigins = process.env.CLIENT_ORIGINS.split(",");
+// CORS setup (очищаем пробелы и переносы строк)
+const allowedOrigins = (process.env.CLIENT_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow REST tools like Postman (no origin)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      callback(new Error("Not allowed by CORS"));
+      console.log("Blocked by CORS:", origin, "Allowed:", allowedOrigins);
+      return callback(null, false);
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   })
 );
 
